@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Malla Curricular — Ingeniería Aeroespacial (Interactiva)</title>
+
+<!-- Fuente agradable -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#f6f8fb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --accent:#6c8cff;
+    --accent-2:#9bd3c6;
+    --locked:#e6eefb;
+    --success:#c8f7d4;
+    --soft-shadow: 0 6px 18px rgba(20,30,50,0.06);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  body{
+    margin:0;
+    padding:24px;
+    background:linear-gradient(180deg,var(--bg),#ffffff 60%);
+    color:#0f172a;
+  }
+  header{
+    display:flex;
+    gap:16px;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  h1{ font-size:20px; margin:0; }
+  p.lead{ margin:0; color:var(--muted); font-size:13px }
+
+  /* layout columns */
+  .grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap:14px;
+    align-items:start;
+  }
+  .column{
+    background:transparent;
+    border-radius:12px;
+    padding:12px;
+    box-shadow:var(--soft-shadow);
+    min-width:200px;
+  }
+  .col-title{
+    font-weight:600;
+    margin:0 0 10px 0;
+    font-size:14px;
+    color:var(--accent);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+
+  /* subject card */
+  .subject{
+    background:var(--card);
+    border-radius:10px;
+    padding:8px 10px;
+    margin-bottom:8px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    cursor:pointer;
+    transition:transform .08s ease, box-shadow .08s ease;
+    box-shadow: 0 4px 10px rgba(15,20,30,0.04);
+    position:relative;
+    border:1px solid rgba(15,20,30,0.03);
+  }
+  .subject:hover{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(15,20,30,0.07) }
+
+  .sub-left{ width:10px; height:36px; border-radius:6px; flex-shrink:0; }
+  .sub-body{ flex:1; font-size:13px; }
+  .sub-code{ font-size:11px; color:var(--muted); }
+  .sub-name{ font-weight:600; margin-bottom:3px; }
+
+  .sub-badge{
+    font-size:11px;
+    padding:3px 6px;
+    border-radius:999px;
+    background:rgba(15,20,30,0.04);
+    color:var(--muted);
+  }
+
+  /* states */
+  .subject.locked{ opacity:0.65; cursor:default; transform:none; }
+  .subject.locked .sub-left{ background:linear-gradient(180deg,#dbeafe,#e6eefb) }
+  .subject.done{ background:var(--success); border:1px solid rgba(0,120,60,0.08) }
+  .subject.done .sub-left{ background:linear-gradient(180deg,#36d07a,#0ea55b); }
+  .subject.missing{ box-shadow: 0 6px 20px rgba(220,40,40,0.06); border-color: rgba(220,40,40,0.06) }
+
+  /* tooltip (custom) */
+  .tooltip{
+    position:absolute;
+    left:110%;
+    top:10px;
+    transform:translateX(8px);
+    background:#0b1220;
+    color:#fff;
+    padding:8px 10px;
+    border-radius:8px;
+    font-size:12px;
+    white-space:nowrap;
+    box-shadow:0 8px 28px rgba(2,6,23,0.35);
+    z-index:30;
+    display:none;
+  }
+  .subject.locked:hover .tooltip{ display:block; }
+
+  /* controls */
+  .controls{
+    display:flex;
+    gap:8px;
+    margin-left:auto;
+  }
+  button.btn{
+    background:var(--card);
+    border:1px solid rgba(15,20,30,0.06);
+    padding:8px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+    font-size:13px;
+    box-shadow:var(--soft-shadow);
+  }
+  button.btn.ghost{ background:transparent; border:1px dashed rgba(15,20,30,0.06) }
+  .legend{ display:flex; gap:10px; align-items:center; color:var(--muted); font-size:13px }
+
+  footer{ margin-top:16px; color:var(--muted); font-size:13px }
+
+  /* small screens */
+  @media (max-width:640px){
+    .grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Malla — Ingeniería Aeroespacial (Interactiva)</h1>
+    <p class="lead">Marca materias al aprobarlas. Las materias con prerrequisitos permanecen bloqueadas hasta cumplirlos. El progreso se guarda en tu navegador.</p>
+  </div>
+
+  <div class="controls" aria-hidden="true">
+    <div class="legend" title="Leyenda">
+      <span style="display:inline-flex;align-items:center;gap:8px">
+        <span style="width:12px;height:12px;background:linear-gradient(180deg,#36d07a,#0ea55b);border-radius:3px;display:inline-block"></span> Aprobada
+      </span>
+      <span style="display:inline-flex;align-items:center;gap:8px;margin-left:8px">
+        <span style="width:12px;height:12px;background:linear-gradient(180deg,#dbeafe,#e6eefb);border-radius:3px;display:inline-block"></span> Bloqueada
+      </span>
+    </div>
+    <button id="reset" class="btn ghost" title="Borrar progreso">Reset</button>
+    <button id="exportBtn" class="btn" title="Exportar progreso">Export</button>
+    <button id="importBtn" class="btn" title="Importar progreso (pegue JSON)">Import</button>
+  </div>
+</header>
+
+<main>
+  <!-- columns will be rendered here -->
+  <div id="mallaGrid" class="grid" aria-live="polite"></div>
+</main>
+
+<footer>
+  <small>Fuente: tu PDF de malla curricular (e.g. plan de estudios Universidad). Guardado en localStorage bajo la clave <code>mallaAero2025</code>.</small>
+</footer>
+
+<script>
+/*
+  Datos de materias (basados en la estructura/nombres del PDF subido).
+  Cada materia: id, code, name, level (1..10), prereqs: [ids...]
+  NOTA: Hice una asignación razonable de materias a niveles según el PDF.
+*/
+
+const materias = [
+  // Nivel I
+  { id:'I_ALG', code:'ALG', name:'Álgebra y Trigonometría', level:1, prereqs:[] },
+  { id:'I_CALC1', code:'CALC1', name:'Cálculo Diferencial', level:1, prereqs:[] },
+  { id:'I_INTRO', code:'INTRO', name:'Introducción a la Ingeniería Aeroespacial', level:1, prereqs:[] },
+  { id:'I_ING1', code:'ING1', name:'Inglés I', level:1, prereqs:[] },
+
+  // Nivel II
+  { id:'II_GEOV', code:'GEO', name:'Geometría Vectorial y Analítica', level:2, prereqs:['I_ALG'] },
+  { id:'II_CALC2', code:'CALC2', name:'Cálculo Integral', level:2, prereqs:['I_CALC1'] },
+  { id:'II_FIS1', code:'FIS1', name:'Física Mecánica', level:2, prereqs:['I_CALC1'] },
+  { id:'II_ING2', code:'ING2', name:'Inglés II', level:2, prereqs:['I_ING1'] },
+
+  // Nivel III
+  { id:'III_ALGL', code:'ALGL', name:'Álgebra Lineal', level:3, prereqs:['I_ALG'] },
+  { id:'III_CALC3', code:'CALC3', name:'Cálculo Vectorial', level:3, prereqs:['II_CALC2'] },
+  { id:'III_PROG', code:'PROG', name:'Programación y Ciencia Computacional', level:3, prereqs:[] },
+  { id:'III_QUIM', code:'QUIM', name:'Química General', level:3, prereqs:[] },
+
+  // Nivel IV
+  { id:'IV_ECUA', code:'ECUA', name:'Ecuaciones Diferenciales', level:4, prereqs:['III_ALGL','III_CALC3'] },
+  { id:'IV_SISTL', code:'SISTL', name:'Análisis de Sistemas Lineales', level:4, prereqs:['III_ALGL'] },
+  { id:'IV_FIS2', code:'FIS2', name:'Laboratorio Integrado de Física', level:4, prereqs:['II_FIS1'] },
+  { id:'IV_ING3', code:'ING3', name:'Inglés III', level:4, prereqs:['II_ING2'] },
+
+  // Nivel V
+  { id:'V_MATESP', code:'MESP', name:'Matemáticas Especiales', level:5, prereqs:['IV_ECUA'] },
+  { id:'V_MEC_SOL', code:'MEC', name:'Mecánica de Sólidos y Laboratorio', level:5, prereqs:['III_QUIM'] },
+  { id:'V_AERO1', code:'AERO1', name:'Aerodinámica y Laboratorio', level:5, prereqs:['III_PROG','III_CALC3'] },
+  { id:'V_ING4', code:'ING4', name:'Inglés IV', level:5, prereqs:['IV_ING3'] },
+
+  // Nivel VI
+  { id:'VI_ESTRUCT', code:'ESTR', name:'Estructuras Aeroespaciales', level:6, prereqs:['V_MEC_SOL'] },
+  { id:'VI_SISTAV', code:'SAV', name:'Sistemas de Aeronaves', level:6, prereqs:['III_PROG','III_ALGL'] },
+  { id:'VI_CONTROL', code:'CTRL', name:'Control de Vuelo', level:6, prereqs:['IV_SISTL'] },
+  { id:'VI_PROP1', code:'PROP1', name:'Propulsión I', level:6, prereqs:['III_QUIM'] },
+
+  // Nivel VII
+  { id:'VII_SIST_ESP', code:'SE', name:'Sistemas Espaciales', level:7, prereqs:['VI_SISTAV'] },
+  { id:'VII_DESIGN', code:'DSG', name:'Diseño de Sistemas Aeroespaciales', level:7, prereqs:['VI_ESTRUCT','V_AERO1'] },
+  { id:'VII_ING5', code:'ING5', name:'Inglés V', level:7, prereqs:['V_ING4'] },
+
+  // Nivel VIII
+  { id:'VIII_PROP2', code:'PROP2', name:'Propulsión II', level:8, prereqs:['VI_PROP1'] },
+  { id:'VIII_GESTION', code:'GEST', name:'Gestión Aeroespacial', level:8, prereqs:['VI_SISTAV'] },
+  { id:'VIII_AVION', code:'AVION', name:'Aviónica', level:8, prereqs:['III_PROG','VI_SISTAV'] },
+
+  // Nivel IX
+  { id:'IX_DYN_VUELO', code:'DYN_V', name:'Dinámica de Vuelo Atmosférico', level:9, prereqs:['VI_CONTROL','V_AERO1'] },
+  { id:'IX_DYN_ESP', code:'DYN_E', name:'Dinámica del Vuelo Espacial', level:9, prereqs:['VII_SIST_ESP'] },
+
+  // Nivel X (profundización / optativas / práctica)
+  { id:'X_PROF1', code:'PROF1', name:'Profundización I — (Vuelo Espacial)', level:10, prereqs:['VII_SIST_ESP'] },
+  { id:'X_PRACT', code:'PRACT', name:'Práctica Académica / Proyecto', level:10, prereqs:['VIII_GESTION'] },
+  { id:'X_ING6', code:'ING6', name:'Inglés VI', level:10, prereqs:['VII_ING5'] },
+];
+
+const STORAGE_KEY = 'mallaAero2025';
+
+// load saved state or init empty
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return {};
+    return JSON.parse(raw);
+  }catch(e){
+    console.warn('No se pudo cargar progreso:', e);
+    return {};
+  }
+}
+function saveState(state){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* Helper: map id->materia for quick lookup */
+const byId = {};
+materias.forEach(m => byId[m.id] = m);
+
+/* UI render */
+const grid = document.getElementById('mallaGrid');
+
+function render(){
+  const state = loadState(); // {id:true, ...}
+  // group by level
+  const levels = {};
+  materias.forEach(m=>{
+    levels[m.level] = levels[m.level] || [];
+    levels[m.level].push(m);
+  });
+
+  // sort levels ascending
+  const sortedLevels = Object.keys(levels).map(Number).sort((a,b)=>a-b);
+
+  grid.innerHTML = '';
+  sortedLevels.forEach(level=>{
+    const col = document.createElement('section');
+    col.className = 'column';
+    col.setAttribute('aria-label','Nivel '+level);
+    col.innerHTML = `<div class="col-title">Nivel ${level} <span class="sub-badge">${levels[level].length} materias</span></div>`;
+    // render subjects
+    levels[level].forEach(m=>{
+      const done = !!state[m.id];
+      // compute missing prereqs
+      const missing = (m.prereqs || []).filter(p => !state[p]);
+
+      const sub = document.createElement('div');
+      sub.className = 'subject';
+      if(done) sub.classList.add('done');
+      if(missing.length) sub.classList.add('locked');
+
+      // left color bar
+      const left = document.createElement('div'); left.className='sub-left';
+      left.style.background = done ? 'linear-gradient(180deg,#36d07a,#0ea55b)' : 'linear-gradient(180deg,#cbd5ff,#e6eefb)';
+      // body
+      const body = document.createElement('div'); body.className='sub-body';
+      body.innerHTML = `<div class="sub-name">${m.name}</div><div class="sub-code">${m.code} ${m.id}</div>`;
+      const badge = document.createElement('div'); badge.className='sub-badge';
+      badge.textContent = (m.prereqs && m.prereqs.length) ? 'Prerreq: ' + m.prereqs.length : 'Básica';
+
+      // tooltip showing missing prerequisites (if any)
+      const tooltip = document.createElement('div'); tooltip.className='tooltip';
+      if(missing.length){
+        tooltip.innerHTML = `<strong>Faltan:</strong> ${missing.map(id=> (byId[id]? byId[id].name : id)).join(', ')}`;
+      } else {
+        tooltip.innerHTML = `<strong>Listo</strong>`;
+      }
+
+      sub.appendChild(left);
+      sub.appendChild(body);
+      sub.appendChild(badge);
+      sub.appendChild(tooltip);
+
+      // click behavior
+      sub.addEventListener('click', (ev)=>{
+        // if missing prereqs, ignore click (show tooltip via hover)
+        const current = loadState();
+        const isLocked = (m.prereqs || []).some(p => !current[p]);
+        if(isLocked){
+          // flash the card to indicate está bloqueada
+          sub.classList.add('missing');
+          setTimeout(()=> sub.classList.remove('missing'), 700);
+          return;
+        }
+        // toggle
+        if(current[m.id]) delete current[m.id];
+        else current[m.id] = true;
+        saveState(current);
+        render(); // re-render to update locks
+      });
+
+      col.appendChild(sub);
+    });
+
+    grid.appendChild(col);
+  });
+}
+
+/* Reset / export / import */
+document.getElementById('reset').addEventListener('click', ()=>{
+  if(!confirm('¿Borrar todo el progreso?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const data = localStorage.getItem(STORAGE_KEY) || '{}';
+  // prompt with copyable text
+  prompt('Copia este JSON para exportar tu progreso:', data);
+});
+
+document.getElementById('importBtn').addEventListener('click', ()=>{
+  const txt = prompt('Pega el JSON exportado aquí para importar progreso:');
+  if(!txt) return;
+  try{
+    const parsed = JSON.parse(txt);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+    alert('Importado con éxito.');
+    render();
+  }catch(e){
+    alert('JSON inválido. No se importó.');
+  }
+});
+
+/* first render */
+render();
+
+</script>
+</body>
+</html>
